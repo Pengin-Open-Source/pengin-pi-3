@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/auth/events.py
+#
 # Event access-control lives here, not in the events app, for the same
 # reason TeamRole/TeamUserRole live in main/auth/models.py: "who can see or
 # change this event" is permission/RBAC logic (department-manager and
@@ -8,6 +10,12 @@
 # events/permissions.py (RBAC checks) and events/calendar.py (the
 # staff-visibility scoping that's really "who sees which events", i.e. the
 # same category of logic as everything else here).
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from datetime import datetime, timedelta
 
 from django.contrib.auth.models import Group

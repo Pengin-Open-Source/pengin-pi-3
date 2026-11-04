@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/views/team.py
+#
 # Manager self-service delegation - unlike main/views/roles.py (which
 # creates/edits/deletes the departments and titles THEMSELVES, gated to
 # Executive-tier) or main/views/staff.py's full console (now restricted
@@ -14,6 +16,12 @@
 # main.auth.get_managed_groups(user), and can't create a brand-new
 # system user (that stays in the full console) - only attach an
 # EXISTING user, found by email, to their team.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render, redirect, get_object_or_404

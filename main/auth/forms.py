@@ -1,10 +1,18 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/auth/forms.py
+#
 # The canonical UI form for assigning a TeamRole to a User - promoted here
 # from tools/forms.py because it's the standard way of editing main.auth's
 # own TeamUserRole join table, not something specific to a "tools" staff
 # console. Any future admin surface (or a rebuilt tools app) that needs to
 # let someone assign departmental roles to a user reuses this instead of
 # re-deriving its own version.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django import forms
 from django.contrib.auth.models import Group
 

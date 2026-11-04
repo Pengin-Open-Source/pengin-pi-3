@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/auth/models.py
+#
 # The central RBAC model for the whole project: Group = department (Sales,
 # Engineering, Executives, etc. - seed your own via
 # `manage.py seed_departments`), TeamRole = a title/position within one
@@ -8,6 +10,12 @@
 # that, and for the two named departments that carry site-wide authority
 # instead of being scoped to their own roster. Registered under the 'main' app (via main/models/__init__.py)
 # so migrations live in main/migrations/ - there's no separate app here.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 import uuid
 from django.db import models
 from django.conf import settings

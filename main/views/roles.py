@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/views/roles.py
+#
 # RBAC structure management: departments (auth.Group) and titles
 # (TeamRole) - the org-chart definitions that main/views/staff.py's user
 # manager lets someone ASSIGN to a user, but never lets anyone create,
@@ -19,6 +21,12 @@
 # the user manager) - only the mutating actions are gated further, with a
 # friendly message rather than a hard 403 if someone without authority
 # submits one directly.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib import messages
 from django.contrib.auth.models import Group
 from django.shortcuts import render, redirect, get_object_or_404

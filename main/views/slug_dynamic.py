@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/views/slug_dynamic.py
+#
 # Create/edit views for instances of a dynamic Slug's content type - the
 # form is built at request time from the parent Slug's JSON Schema (see
 # util/dynamic_forms.py); the submitted field values are stored in
@@ -6,6 +8,12 @@
 # itself. Mirrors SlugCreateView/SlugEditView's shape (main/views/slug.py)
 # closely on purpose - same login/rate-limit gating, same
 # save_history()-before-mutate convention.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View

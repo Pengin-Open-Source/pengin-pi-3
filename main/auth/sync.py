@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/auth/sync.py
+#
 # Bridge between TeamUserRole assignments (what a staff user-manager UI
 # actually edits) and the flat auth.Group membership that an app can read
 # directly for its own gating (e.g. a forum thread's Group-based visibility)
@@ -6,6 +8,12 @@
 # model still reads request.user.groups directly, rather than main.auth's
 # TeamUserRole, needs every TeamUserRole assign/unassign to keep the
 # underlying Group membership in sync by hand - that's what this does.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from .models import TeamRole, TeamUserRole
 
 

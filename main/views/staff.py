@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/views/staff.py
+#
 # Core staff console: system-user management (create/edit/delete a User,
 # assign team roles, trigger activation/reset emails). Promoted here from
 # tools/views/users.py + tools/views/api.py - this is core RBAC
@@ -6,6 +8,12 @@
 # TeamUserRole, sync_team_role_groups, cascade_is_staff), with zero
 # dependency on any example app, so every pp3 site gets it automatically
 # rather than needing to fork a separate "tools" branch for it.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 import secrets
 import uuid
 from datetime import timedelta
