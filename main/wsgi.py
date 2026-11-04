@@ -1,3 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/wsgi.py
+#
+# WSGI entry point; uwsgi loads it in docker-compose (main.wsgi:application).
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 WSGI config for main project.
 
