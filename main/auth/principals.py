@@ -1,4 +1,13 @@
-# main/auth/principals.py - a small Flask-Principal-style ACL toolkit.
+# Pengin-Pi-3 — Pengin Open Source
+# main/auth/principals.py
+#
+# A small Flask-Principal-style ACL toolkit.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from functools import partial
 from collections import namedtuple
 
