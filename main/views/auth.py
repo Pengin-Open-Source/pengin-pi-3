@@ -1,3 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/views/auth.py
+#
+# Account views: login, sign-up, logout, activation, and password reset.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 import os
 import uuid
 from datetime import timedelta

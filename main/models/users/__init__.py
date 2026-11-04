@@ -1,3 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/models/users/__init__.py
+#
+# Custom User model, its manager, and its edit history.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.db import models
 import uuid
 from django.conf import settings
