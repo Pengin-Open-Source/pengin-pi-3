@@ -1,4 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/urls.py
+#
+# Site URL routes: auth, staff, subscriptions, wiki, and the slug catch-all.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib import admin
 from django.urls import path, re_path
 from django.contrib.sitemaps.views import sitemap
