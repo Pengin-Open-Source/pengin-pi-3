@@ -38,3 +38,40 @@ body {
     padding: 0.5rem 1rem;
     background-color: #ffffff;
 }
+
+/* Nav bar sizes and scroll-shrink transitions (moved here from nav_bar.html; its scroll script overrides the sizes inline) */
+#mainNav {
+    transition: padding 0.25s ease-in-out;
+}
+
+#desktopBrandShield {
+    width: 195px;
+    height: 165px;
+    transition: all 0.25s ease-in-out;
+}
+
+#desktopAuthZone {
+    transition: all 0.25s ease-in-out;
+}
+
+#desktopNavLinks {
+    margin-left: 215px;
+    transition: margin-left 0.25s ease-in-out;
+}
+
+/* Nav auth links and mobile logo sizes (moved here from nav_bar.html) */
+.nav-auth-link {
+    font-size: 0.75rem;
+}
+
+.nav-auth-btn {
+    font-size: 0.7rem;
+}
+
+.mobile-brand-box {
+    height: 48px;
+}
+
+.mobile-brand-logo {
+    max-width: 130px;
+}
