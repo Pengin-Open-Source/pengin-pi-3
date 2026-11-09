@@ -189,8 +189,20 @@ class WikiRootCreateView(StaffRequiredMixin, RateLimitedPostMixin, View):
 
         if not name:
             return render(request, "wiki/create.html", {
-                "base_slug": base_slug, "mode": "root", "primary_title": "Start a New Wiki",
+                "base_slug": base_slug,
+                "base_display_name": display_name(base_slug.name) if base_slug else "the site root",
+                "mode": "root", "primary_title": "Start a New Wiki",
                 "error": "Page name is required.",
+            })
+
+        is_top_level = base_slug is None
+        if Slug.is_reserved_name(name, is_top_level=is_top_level):
+            return render(request, "wiki/create.html", {
+                "base_slug": base_slug,
+                "base_display_name": display_name(base_slug.name) if base_slug else "the site root",
+                "mode": "root", "primary_title": "Start a New Wiki",
+                "initial_name": raw_name,
+                "error": f"'{name}' is a reserved name and cannot be used.",
             })
 
         # A single save works even though wiki_root points at this same
@@ -243,9 +255,22 @@ class WikiPageCreateView(StaffRequiredMixin, RateLimitedPostMixin, View):
 
         if not name:
             return render(request, "wiki/create.html", {
-                "base_slug": parent_slug, "mode": "page",
-                "primary_title": f"New Page in {parent_slug.wiki_root.name}",
+                "base_slug": parent_slug, "base_display_name": display_name(parent_slug.name),
+                "base_wiki_root_display_name": display_name(parent_slug.wiki_root.name),
+                "mode": "page",
+                "primary_title": f"New Page in {display_name(parent_slug.wiki_root.name)}",
                 "error": "Page name is required.",
+            })
+
+        if Slug.is_reserved_name(name, is_top_level=False):
+            return render(request, "wiki/create.html", {
+                "base_slug": parent_slug,
+                "base_display_name": display_name(parent_slug.name),
+                "base_wiki_root_display_name": display_name(parent_slug.wiki_root.name),
+                "mode": "page",
+                "initial_name": raw_name,
+                "primary_title": f"New Page in {display_name(parent_slug.wiki_root.name)}",
+                "error": f"'{name}' is a reserved name and cannot be used.",
             })
 
         page = Slug(
@@ -281,8 +306,19 @@ class WikiPageEditView(StaffRequiredMixin, RateLimitedPostMixin, View):
 
         if not name:
             return render(request, "wiki/edit.html", {
-                "slug": slug, "primary_title": f"Edit {slug.name}",
+                "slug": slug,
+                "slug_display_name": display_name(slug.name),
+                "primary_title": f"Edit {display_name(slug.name)}",
                 "error": "Page name is required.",
+            })
+
+        is_top_level = slug.parent_id is None
+        if Slug.is_reserved_name(name, is_top_level=is_top_level):
+            return render(request, "wiki/edit.html", {
+                "slug": slug,
+                "slug_display_name": display_name(slug.name),
+                "primary_title": f"Edit {display_name(slug.name)}",
+                "error": f"'{name}' is a reserved name and cannot be used.",
             })
 
         # Always an edit here - _resolve_slug_path only returns an
