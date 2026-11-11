@@ -106,6 +106,20 @@
             {% endif %}
             {% for field in form %}
                 {% if field.name not in envelope_fields %}
+                    {% if field.widget_type == "checkbox" %}
+                        <div class="form-check mb-3">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold text-secondary">
+                                {{ field.label }}
+                            </label>
+                            {% if field.help_text %}<div class="form-text text-muted">{{ field.help_text }}</div>{% endif %}
+                            {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
                     <div class="mb-3">
                         <label for="{{ field.id_for_label }}" class="form-label fw-semibold text-secondary">
                             {{ field.label }}
@@ -118,6 +132,7 @@
                             </div>
                         {% endif %}
                     </div>
+                    {% endif %}
                 {% endif %}
             {% endfor %}
             <button type="submit" name="save_mode" value="advanced" class="btn btn-outline-secondary px-4 rounded-3 fw-semibold">
