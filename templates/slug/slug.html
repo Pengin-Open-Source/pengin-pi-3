@@ -21,6 +21,25 @@
     {% csrf_token %}
 
     {% for field in form %}
+        {% if field.widget_type == "checkbox" %}
+            <div class="form-check mb-3">
+                {{ field }}
+                <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold text-secondary">
+                    {{ field.label }}
+                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                </label>
+
+                {% if field.help_text %}
+                    <div class="form-text text-muted">{{ field.help_text }}</div>
+                {% endif %}
+
+                {% if field.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
         <div class="mb-3">
             <label for="{{ field.id_for_label }}" class="form-label fw-semibold text-secondary">
                 {{ field.label }}
@@ -39,6 +58,7 @@
                 </div>
             {% endif %}
         </div>
+        {% endif %}
     {% endfor %}
 
     <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
