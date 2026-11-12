@@ -1,4 +1,13 @@
-# admin.py
+# Pengin-Pi-3 — Pengin Open Source
+# main/admin.py
+#
+# Django admin registration for users, pages, site settings, and events.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from .models import (

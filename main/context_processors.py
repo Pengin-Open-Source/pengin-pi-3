@@ -1,4 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/context_processors.py
+#
+# Template context for every page: site settings and role-based nav links.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from util.defaults import default
 from .models import Site
 

@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/auth/permissions.py
+#
 # The central RBAC surface for the whole project. Any code needing "can
 # this user do X" should import from here rather than rolling its own
 # Group-membership check - see main/auth/models.py for the department/
@@ -23,6 +25,12 @@
 # the specific Manager TITLE within that Group should get the authority -
 # a distinction that only exists in TeamRole/TeamUserRole, not in
 # Group membership itself.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib.auth.models import Group
 
 from main.models.users import User

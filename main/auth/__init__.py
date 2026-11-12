@@ -1,3 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/auth/__init__.py
+#
 # main/auth/ - the project's central RBAC framework. Every other module's
 # permission/group/user logic lives here, not scattered across apps or
 # util/ (util is generic infrastructure - it stays auth-free by
@@ -30,6 +33,12 @@
 # no separate 'auth' Django app, and no separate migrations directory;
 # TeamRole/TeamUserRole migrations live in main/migrations/ alongside
 # Slug/User.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from .models import TeamRole, TeamRoleHistory, TeamUserRole, TeamUserRoleHistory
 from .permissions import (
     is_root,

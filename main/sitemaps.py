@@ -1,3 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/sitemaps.py
+#
+# Sitemaps for routes, Slug pages, and app models, honoring robots.txt rules.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 import fnmatch
 from django.apps import apps
 from django.contrib.auth.mixins import LoginRequiredMixin

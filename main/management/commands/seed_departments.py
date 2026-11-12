@@ -1,10 +1,18 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/management/commands/seed_departments.py
+#
 # Example manage.py command exercising main/auth/ - seeds a starter set of
 # departments (Group) and standard titles (TeamRole). This is placeholder/
 # example content: rename or replace the DEPARTMENTS/STANDARD_TITLES lists
 # for your own project, or write your own command modeled on this one.
 #
 # Usage: python manage.py seed_departments
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 

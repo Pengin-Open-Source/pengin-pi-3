@@ -1,8 +1,16 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/views/subscription.py
+#
 # Generic subscribe/confirm/unsubscribe views for main.models.Subscription
 # - addressed by ContentType/object_id (see that model's docstring), so
 # any app's model can be subscribed to without these views knowing
 # anything about it beyond app_label/model/pk.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType

@@ -1,3 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/models/slug.py
+#
+# Slug model (every page, including wiki pages) and its edit history.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 import uuid
 from django.core.exceptions import ValidationError
 from django.db import models

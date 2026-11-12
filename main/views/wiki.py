@@ -1,4 +1,6 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/views/wiki.py
+#
 # Wiki pages are plain Slugs (Slug.wiki_root/wiki_body - see
 # main/models/slug.py) rendered through a wiki-specific layout instead of
 # template_name/render_template/json. SlugView.get() delegates here the
@@ -19,6 +21,12 @@
 #                                    clicking a missing [[Wiki Link]].
 #   <path:base_path>/edit/         - edit an existing wiki page's name/body
 #                                    in place.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.text import slugify

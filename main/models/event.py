@@ -1,10 +1,18 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/models/event.py
+#
 # Event tracking is native pp3 framework infrastructure, not an optional
 # per-app bolt-on: the model lives here (registered under 'main', same
 # convention as Site/Slug/TeamRole) so any app can depend on it - and on
 # main.auth.events' RBAC-integrated permission checks - without needing a
 # separate 'events' Django app installed. The events app itself is just the
 # calendar UI (views/urls/templates) built on top of this and main.auth.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 import copy
 import uuid
 from datetime import datetime, timedelta

@@ -1,4 +1,13 @@
-# main/auth/decorators.py - function-based view auth guards.
+# Pengin-Pi-3 — Pengin Open Source
+# main/auth/decorators.py
+#
+# Function-based view auth guards.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from functools import wraps
 from django.shortcuts import redirect
 from django.conf import settings

@@ -1,3 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
+# main/models/__init__.py
+#
+# Collects main's models so they can be imported from main.models.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from .users import User, UserHistory
 from .site import Site, SiteHistory
 from .slug import Slug, SlugHistory

@@ -1,4 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/auth/admin.py
+#
+# Django admin registration for team roles, role assignments, and their history.
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from django.contrib import admin
 from .models import TeamRole, TeamUserRole, TeamRoleHistory, TeamUserRoleHistory
 

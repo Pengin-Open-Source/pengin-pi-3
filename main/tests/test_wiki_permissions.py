@@ -1,5 +1,13 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/tests/test_wiki_permissions.py
+#
 # Wiki writes are staff-only. Run: python manage.py test main.tests
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Stuart Anderson <stuart@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from unittest import mock
 
 from django.core.cache import cache
