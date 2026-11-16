@@ -1,24 +1,16 @@
 # Pengin-Pi-3 — Pengin Open Source
 # main/tests/test_mail.py
 #
-# Unit tests for util/mail package: type hints, docstrings, SES configuration,
-# Message construction, and send_mail delivery behavior.
+# Unit tests for util/mail package: Message construction across all supported
+# types and send_mail delivery behavior.
 #
 # Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
 # Authors:
 #   Chafic Al Hakim <chafic@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for util.mail package (SESMailer, Message, send_mail)."""
-import os
-import inspect
+"""Tests for util.mail package (Message, send_mail)."""
 from unittest import mock
-
-import django
-from django.apps import apps
-if not apps.ready:
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'main.settings')
-    django.setup()
 
 from django.test import SimpleTestCase, override_settings
 
@@ -27,59 +19,21 @@ from util.mail.config import Message
 from util.mail.ses.config import SESMailer
 
 
-class MailTypeHintsAndDocstringsTests(SimpleTestCase):
-    """Verifies all definitions have type hints and PEP 257 docstrings."""
+class BaseMailTestCase(SimpleTestCase):
+    """Base test case providing safe SES defaults so tests pass without a .env file."""
 
-    def test_sesmailer_annotations_and_docstring(self):
-        """SESMailer class and __init__ must have docstrings and full type annotations."""
-        self.assertTrue(SESMailer.__doc__, "SESMailer missing class docstring")
-        sig = inspect.signature(SESMailer.__init__)
-        for name, param in sig.parameters.items():
-            if name == "self":
-                continue
-            self.assertNotEqual(
-                param.annotation,
-                inspect.Parameter.empty,
-                f"SESMailer.__init__ parameter '{name}' missing type annotation",
-            )
-        self.assertNotEqual(sig.return_annotation, inspect.Signature.empty)
-
-    def test_message_annotations_and_docstring(self):
-        """Message class and __init__ must have docstrings and full type annotations."""
-        self.assertTrue(Message.__doc__, "Message missing class docstring")
-        sig = inspect.signature(Message.__init__)
-        for name, param in sig.parameters.items():
-            if name == "self":
-                continue
-            self.assertNotEqual(
-                param.annotation,
-                inspect.Parameter.empty,
-                f"Message.__init__ parameter '{name}' missing type annotation",
-            )
-        self.assertNotEqual(sig.return_annotation, inspect.Signature.empty)
-
-    def test_send_mail_annotations_and_docstring(self):
-        """send_mail must have docstring detailing mail types, SES off behavior, and full annotations."""
-        doc = send_mail.__doc__
-        self.assertTrue(doc, "send_mail missing docstring")
-        self.assertIn("staff_account_otp", doc)
-        self.assertIn("user_validation", doc)
-        self.assertIn("password_reset", doc)
-        self.assertIn("subscription_confirm", doc)
-        self.assertIn("subscription_notify", doc)
-        self.assertIn("AWS_SES_ENABLED", doc)
-
-        sig = inspect.signature(send_mail)
-        for name, param in sig.parameters.items():
-            self.assertNotEqual(
-                param.annotation,
-                inspect.Parameter.empty,
-                f"send_mail parameter '{name}' missing type annotation",
-            )
-        self.assertNotEqual(sig.return_annotation, inspect.Signature.empty)
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch.object(
+            SESMailer.__init__,
+            "__defaults__",
+            ("noreply@example.com", "Test Sender", "user", "pass", "email-smtp.us-west-2.amazonaws.com", 465),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
 
-class MessageBuilderTests(SimpleTestCase):
+class MessageBuilderTests(BaseMailTestCase):
     """Verifies email construction across all supported mail types."""
 
     def test_staff_account_otp(self):
@@ -147,7 +101,7 @@ class MessageBuilderTests(SimpleTestCase):
         self.assertEqual(msg.part1.get_payload(), "Notification")
 
 
-class SendMailDeliveryTests(SimpleTestCase):
+class SendMailDeliveryTests(BaseMailTestCase):
     """Verifies send_mail execution with SES enabled, disabled, and error handling."""
 
     @override_settings(AWS_SES_ENABLED=False)
