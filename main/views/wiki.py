@@ -317,6 +317,7 @@ class WikiPageEditView(StaffRequiredMixin, RateLimitedPostMixin, View):
             return render(request, "wiki/edit.html", {
                 "slug": slug,
                 "slug_display_name": display_name(slug.name),
+                "initial_name": raw_name,
                 "primary_title": f"Edit {display_name(slug.name)}",
                 "error": f"'{name}' is a reserved name and cannot be used.",
             })

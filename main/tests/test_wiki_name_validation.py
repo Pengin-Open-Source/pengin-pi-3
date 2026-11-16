@@ -1,15 +1,16 @@
+# Pengin-Pi-3 — Pengin Open Source
 # main/tests/test_wiki_name_validation.py
+#
 # Wiki reserved name validation tests.
 # Acceptance criteria:
 # - Reserved names are rejected with a clear message, in the wiki views and in Slug.clean()
 # - Tests cover edit as a wiki child and login as a top-level slug
-import os
-import django
-from django.apps import apps
-if not apps.ready:
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'main.settings')
-    django.setup()
-
+#
+# Copyright (C) 2026 Tobu Pengin, L.L.C. and contributors
+# Authors:
+#   Chafic Al Hakim <chafic@tobupengin.com>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
 from unittest import mock
 
 from django.core.cache import cache
@@ -64,8 +65,8 @@ class SlugCleanReservedNameTests(SimpleTestCase):
         self.assertIn('reserved name', ctx.exception.message_dict['name'][0])
 
     def test_top_level_rejects_other_core_routes(self):
-        """Top-level slugs cannot take reserved routes like 'staff', 'admin', 'create', 'edit'."""
-        for reserved in ['staff', 'admin', 'signup', 'logout', 'profile', 'create', 'edit', 'wiki']:
+        """Top-level slugs cannot take reserved routes like 'staff', 'admin', 'create', 'edit', 'static', 'media'."""
+        for reserved in ['staff', 'admin', 'signup', 'logout', 'profile', 'create', 'edit', 'wiki', 'static', 'media']:
             slug = Slug(name=reserved, parent=None)
             with self.assertRaises(ValidationError) as ctx:
                 slug.clean()
@@ -170,3 +171,4 @@ class WikiViewReservedNameTests(SimpleTestCase):
             self.assertEqual(template, 'wiki/edit.html')
             self.assertIn('error', context)
             self.assertIn("'edit' is a reserved name", context['error'])
+            self.assertEqual(context.get('initial_name'), 'edit')

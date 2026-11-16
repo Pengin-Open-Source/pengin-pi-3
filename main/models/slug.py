@@ -122,12 +122,15 @@ class Slug(HistoryMixin, models.Model):
         'wiki',
         'create',
         'edit',
+        'static',
+        'media',
         'robots.txt',
         'sitemap.xml',
     })
 
     @classmethod
-    def is_reserved_name(cls, name, is_top_level=False):
+    def is_reserved_name(cls, name: str | None, is_top_level: bool = False) -> bool:
+        """Check whether a slug name collides with reserved route prefixes."""
         normalized = (name or '').strip().lower()
         if is_top_level:
             return normalized != 'home' and normalized in cls.RESERVED_TOP_LEVEL_NAMES

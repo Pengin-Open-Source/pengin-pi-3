@@ -16,7 +16,7 @@
         {% csrf_token %}
         <div class="mb-3">
             <label class="form-label small fw-bold text-secondary mb-1">Page Name</label>
-            <input type="text" name="name" class="form-control" value="{{ slug_display_name|default:slug.name }}" required
+            <input type="text" name="name" class="form-control" value="{{ initial_name|default:slug_display_name|default:slug.name }}" required
                    {% if slug.is_wiki_root %}title="Renaming the wiki root changes its URL - links elsewhere to this wiki keep working via the database, but any bookmarked links break."{% endif %}>
         </div>
         <div class="mb-3">
