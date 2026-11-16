@@ -9,16 +9,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Entry point for sending site email through AWS SES."""
-import os
 from typing import Any
 
 import boto3
 from django.conf import settings
-from dotenv import load_dotenv
 
 from util.mail.config import Message as Mail
-
-load_dotenv()
 
 
 def send_mail(
@@ -53,7 +49,7 @@ def send_mail(
         Boto3 SES response dictionary on success, or None if SES is disabled or
         if sending fails.
     """
-    if not getattr(settings, 'AWS_SES_ENABLED', False):
+    if not settings.AWS_SES_ENABLED:
         print(f"[mail] AWS SES not configured - skipping email to {RECIPIENT} (type={TYPE})")
         return None
 
@@ -61,7 +57,7 @@ def send_mail(
     try:
         client = boto3.client(
             'ses',
-            region_name=os.getenv('AWS_REGION', 'us-west-2'),
+            region_name=settings.AWS_REGION,
             aws_access_key_id=mailer.USERNAME_SMTP,
             aws_secret_access_key=mailer.PASSWORD_SMTP,
         )

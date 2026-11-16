@@ -13,11 +13,8 @@
 from email.utils import formataddr
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-import os
-from dotenv import load_dotenv
+from django.conf import settings
 from util.mail.ses import SES as Mailer
-
-load_dotenv()
 
 
 class Message(Mailer):
@@ -28,7 +25,7 @@ class Message(Mailer):
         RECIPIENT: str,
         TOKEN: str | None = None,
         TYPE: str | None = None,
-        URL: str | None = os.getenv("URL"),
+        URL: str | None = None,
         OTP: str | None = None,
         OBJECT_LABEL: str | None = None,
         OBJECT_URL: str | None = None,
@@ -38,7 +35,7 @@ class Message(Mailer):
         Mailer.__init__(self)
         self.RECIPIENT = RECIPIENT
         self.TOKEN = TOKEN or ""
-        self.URL = URL or ""
+        self.URL = (settings.SITE_URL if URL is None else URL) or ""
         self.OTP = OTP or ""
         self.OBJECT_LABEL = OBJECT_LABEL or "this"
         self.OBJECT_URL = OBJECT_URL or ""
