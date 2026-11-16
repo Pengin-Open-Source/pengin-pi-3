@@ -18,12 +18,6 @@ import inspect
 import os
 from unittest import mock
 
-import django
-from django.apps import apps
-if not apps.ready:
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'main.settings')
-    django.setup()
-
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
