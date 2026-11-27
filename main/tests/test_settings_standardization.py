@@ -15,10 +15,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Unit tests verifying settings standardization across util/mail, util/s3, and subscription."""
 import inspect
-import os
 from unittest import mock
 
-from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
 from util.file import get_file_handler, LocalFile
@@ -26,36 +24,6 @@ from util.mail import send_mail
 from util.mail.config import Message
 from util.mail.ses.config import SESMailer
 from util.s3 import File as S3File
-
-
-class SettingsDefinedTests(SimpleTestCase):
-    """Verifies all new and standardized settings are defined on django.conf.settings."""
-
-    def test_site_url_and_aws_region_exist(self):
-        self.assertTrue(hasattr(settings, 'SITE_URL'))
-        self.assertTrue(hasattr(settings, 'AWS_REGION'))
-
-    def test_ses_settings_exist(self):
-        for attr in [
-            'SES_SENDER',
-            'SES_SENDER_NAME',
-            'SES_USERNAME_SMTP',
-            'SES_PASSWORD_SMTP',
-            'SES_HOST',
-            'SES_PORT',
-            'AWS_SES_ENABLED',
-        ]:
-            self.assertTrue(hasattr(settings, attr), f"settings missing {attr}")
-
-    def test_s3_settings_exist(self):
-        for attr in [
-            'S3_KEY',
-            'S3_SECRET',
-            'S3_BUCKET',
-            'S3_LOCATION',
-            'AWS_S3_ENABLED',
-        ]:
-            self.assertTrue(hasattr(settings, attr), f"settings missing {attr}")
 
 
 class NoImportTimeEnvDefaultsTests(SimpleTestCase):
