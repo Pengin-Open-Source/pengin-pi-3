@@ -106,11 +106,59 @@ class Slug(HistoryMixin, models.Model):
     class Meta:
         verbose_name_plural = "Slugs"
 
+    # Page names reserved by core route prefixes (main/urls.py).
+    # A child slug cannot be named 'create' or 'edit' because
+    # <path:base_path>/create/ and <path:base_path>/edit/ match
+    # before the catch-all SlugView, capturing any page with those names.
+    RESERVED_CHILD_NAMES = frozenset({'create', 'edit'})
+
+    # Top-level slugs (parent is None) cannot use names that collide with
+    # fixed top-level application routes in main/urls.py.
+    # Note: 'home' is special-cased by get_absolute_url() to '/' and is allowed.
+    RESERVED_TOP_LEVEL_NAMES = frozenset({
+        'admin',
+        'login',
+        'signup',
+        'logout',
+        'profile',
+        'activate',
+        'generate-prt',
+        'reset-password',
+        'staff',
+        'subscribe',
+        'subscriptions',
+        'slug',
+        'slug_parent',
+        'wiki',
+        'create',
+        'edit',
+        'static',
+        'media',
+        'robots.txt',
+        'sitemap.xml',
+    })
+
+    @classmethod
+    def is_reserved_name(cls, name: str | None, is_top_level: bool = False) -> bool:
+        """Check whether a slug name collides with reserved route prefixes."""
+        normalized = (name or '').strip().lower()
+        if is_top_level:
+            return normalized != 'home' and normalized in cls.RESERVED_TOP_LEVEL_NAMES
+        return normalized in cls.RESERVED_CHILD_NAMES
+
     def __str__(self):
         return self.name
 
     def clean(self):
         super().clean()
+        slug_name = (self.name or '').strip().lower()
+        is_top_level = not self.parent_id and not self.parent
+        if self.is_reserved_name(slug_name, is_top_level=is_top_level):
+            if is_top_level:
+                raise ValidationError({'name': f"'{slug_name}' is a reserved name and cannot be used for a top-level page."})
+            else:
+                raise ValidationError({'name': f"'{slug_name}' is a reserved name and cannot be used."})
+
         if self.is_dynamic:
             if not self.parent_id:
                 raise ValidationError({'parent': "A dynamic slug must have a parent."})
