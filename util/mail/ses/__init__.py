@@ -8,4 +8,5 @@
 #   Stuart Anderson <stuart@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
+"""Amazon SES mailer module, re-exporting SESMailer as SES."""
 from util.mail.ses.config import SESMailer as SES

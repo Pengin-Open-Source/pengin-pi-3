@@ -9,6 +9,7 @@
 #   Stuart Anderson <stuart@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
+"""Builds email subjects and MIME multipart messages for site notifications."""
 from email.utils import formataddr
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -20,18 +21,20 @@ load_dotenv()
 
 
 class Message(Mailer):
+    """MIME email message builder for user activation, validation, password reset, and subscriptions."""
 
     def __init__(
         self,
-        RECIPIENT,
-        TOKEN=None,
-        TYPE=None,
-        URL=os.getenv("URL"),
-        OTP=None,
-        OBJECT_LABEL=None,
-        OBJECT_URL=None,
-        UNSUBSCRIBE_URL=None,
-    ):
+        RECIPIENT: str,
+        TOKEN: str | None = None,
+        TYPE: str | None = None,
+        URL: str | None = os.getenv("URL"),
+        OTP: str | None = None,
+        OBJECT_LABEL: str | None = None,
+        OBJECT_URL: str | None = None,
+        UNSUBSCRIBE_URL: str | None = None,
+    ) -> None:
+        """Initialize and construct the multipart email message for the given notification type."""
         Mailer.__init__(self)
         self.RECIPIENT = RECIPIENT
         self.TOKEN = TOKEN or ""
