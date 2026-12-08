@@ -16,21 +16,14 @@ from django.test import SimpleTestCase, override_settings
 
 from util.mail import send_mail
 from util.mail.config import Message
-from util.mail.ses.config import SESMailer
 
 
+@override_settings(
+    SES_SENDER="noreply@example.com",
+    SES_SENDER_NAME="Test Sender",
+)
 class BaseMailTestCase(SimpleTestCase):
     """Base test case providing safe SES defaults so tests pass without a .env file."""
-
-    def setUp(self):
-        super().setUp()
-        patcher = mock.patch.object(
-            SESMailer.__init__,
-            "__defaults__",
-            ("noreply@example.com", "Test Sender", "user", "pass", "email-smtp.us-west-2.amazonaws.com", 465),
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
 
 
 class MessageBuilderTests(BaseMailTestCase):

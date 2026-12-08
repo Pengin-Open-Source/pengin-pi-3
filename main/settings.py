@@ -75,20 +75,40 @@ SITE_ID = 1
 
 load_dotenv()
 
+# Site URL
+SITE_URL = config('URL', default='')
+
+# AWS Common
+AWS_REGION = config('AWS_REGION', default='us-west-2')
+
+# AWS SES settings
+SES_SENDER = config('SES_SENDER', default='')
+SES_SENDER_NAME = config('SES_SENDER_NAME', default='')
+SES_USERNAME_SMTP = config('SES_USERNAME_SMTP', default='')
+SES_PASSWORD_SMTP = config('SES_PASSWORD_SMTP', default='')
+SES_HOST = config('SES_HOST', default='email-smtp.us-west-2.amazonaws.com')
+SES_PORT = config('SES_PORT', default=465, cast=int)
+
+# AWS S3 settings
+S3_KEY = config('S3_KEY', default='')
+S3_SECRET = config('S3_SECRET', default='')
+S3_BUCKET = config('S3_BUCKET', default='')
+S3_LOCATION = config('S3_LOCATION', default='')
+
 # --- Optional subsystem detection ---------------------------------------
 # AWS/Google credentials are optional. Each integration below is only wired
 # up if its required keys are present in the environment; otherwise it is
 # disabled and the app falls back to a safe local/no-op default instead of
 # crashing at import time or failing at request time.
 AWS_SES_ENABLED = bool(
-    config('SES_USERNAME_SMTP', default='')
-    and config('SES_PASSWORD_SMTP', default='')
-    and config('SES_SENDER', default='')
+    SES_USERNAME_SMTP
+    and SES_PASSWORD_SMTP
+    and SES_SENDER
 )
 AWS_S3_ENABLED = bool(
-    config('S3_KEY', default='')
-    and config('S3_SECRET', default='')
-    and config('S3_BUCKET', default='')
+    S3_KEY
+    and S3_SECRET
+    and S3_BUCKET
 )
 RECAPTCHA_ENABLED = bool(
     config('RECAPTCHA_SITE_KEY', default='')
@@ -98,18 +118,18 @@ RECAPTCHA_ENABLED = bool(
 # Email settings
 if AWS_SES_ENABLED:
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = config('SES_HOST', default='email-smtp.us-west-2.amazonaws.com')
+    EMAIL_HOST = SES_HOST
     EMAIL_PORT = 587
     EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = config('SES_USERNAME_SMTP')
-    EMAIL_HOST_PASSWORD = config('SES_PASSWORD_SMTP')
-    DEFAULT_FROM_EMAIL = f"{config('SES_SENDER_NAME', default='')} <{config('SES_SENDER')}>"
+    EMAIL_HOST_USER = SES_USERNAME_SMTP
+    EMAIL_HOST_PASSWORD = SES_PASSWORD_SMTP
+    DEFAULT_FROM_EMAIL = f"{SES_SENDER_NAME} <{SES_SENDER}>"
 else:
     # No SES credentials configured - don't attempt to send mail over SMTP.
     # Emails are printed to the console instead of being delivered.
     print("[settings] SES credentials not found - email sending is disabled (console backend).")
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    DEFAULT_FROM_EMAIL = f"{config('SES_SENDER_NAME', default='')} <{config('SES_SENDER', default='noreply@localhost')}>"
+    DEFAULT_FROM_EMAIL = f"{SES_SENDER_NAME} <{SES_SENDER or 'noreply@localhost'}>"
 
 MIDDLEWARE = [
     'util.middleware.blocklist.HardenedBlocklistMiddleware',

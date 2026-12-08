@@ -8,30 +8,33 @@
 #   Stuart Anderson <stuart@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-import os
 import boto3
 # from app.util.log import log
 from django.conf import settings
-from dotenv import load_dotenv
 from util.defaults import default
 from uuid import uuid4 as id
-
-
-load_dotenv()
 
 
 class File:
     def __init__(
         self,
-        aws_access_key_id=os.getenv("S3_KEY"),
-        aws_secret_access_key=os.getenv("S3_SECRET"),
-        aws_bucket=os.getenv("S3_BUCKET"),
-        aws_location=os.getenv("S3_LOCATION"),
+        aws_access_key_id=None,
+        aws_secret_access_key=None,
+        aws_bucket=None,
+        aws_location=None,
     ):
-        self.aws_access_key_id = aws_access_key_id
-        self.aws_secret_access_key = aws_secret_access_key
-        self.aws_bucket = aws_bucket
-        self.aws_location = aws_location
+        self.aws_access_key_id = (
+            settings.S3_KEY if aws_access_key_id is None else aws_access_key_id
+        )
+        self.aws_secret_access_key = (
+            settings.S3_SECRET if aws_secret_access_key is None else aws_secret_access_key
+        )
+        self.aws_bucket = (
+            settings.S3_BUCKET if aws_bucket is None else aws_bucket
+        )
+        self.aws_location = (
+            settings.S3_LOCATION if aws_location is None else aws_location
+        )
         
         # Only initialize boto3 client if S3 is the configured backend
         if getattr(settings, 'FILE_STORAGE_BACKEND', 'local') == 's3':

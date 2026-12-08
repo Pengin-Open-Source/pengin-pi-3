@@ -106,7 +106,7 @@ def notify_subscribers(instance, url):
     Skips anything not yet confirmed (an anonymous subscriber who never
     clicked the confirm link) or soft-unsubscribed (is_active=False) -
     see main/views/subscription.py for both of those transitions."""
-    import os
+    from django.conf import settings
     from util.mail import send_mail
 
     content_type = ContentType.objects.get_for_model(instance)
@@ -115,7 +115,7 @@ def notify_subscribers(instance, url):
         is_active=True, confirmed_at__isnull=False,
     )
     label = str(instance)
-    site_url = os.getenv("URL")
+    site_url = settings.SITE_URL
     for subscription in subscriptions:
         unsubscribe_url = f"https://{site_url}/subscriptions/unsubscribe/{subscription.unsubscribe_token}/"
         send_mail(
