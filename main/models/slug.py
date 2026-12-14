@@ -8,6 +8,9 @@
 #   Stuart Anderson <stuart@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
+from collections.abc import Collection
 import uuid
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -169,6 +172,36 @@ class Slug(HistoryMixin, models.Model):
                 validate_schema_document(self.json)
             except InvalidSchemaError as e:
                 raise ValidationError({'json': f"Not a valid JSON Schema: {e}"})
+
+    @classmethod
+    def has_sibling_conflict(
+        cls,
+        parent: Slug | uuid.UUID | None,
+        name: str,
+        exclude_pk: uuid.UUID | None = None,
+    ) -> bool:
+        """Return True if another Slug under `parent` already uses normalized `name`."""
+        slug_name = (name or "").strip().lower()
+        if not slug_name:
+            return False
+        parent_id = parent.pk if isinstance(parent, models.Model) else parent
+        qs = cls.objects.filter(parent_id=parent_id, name__iexact=slug_name)
+        if exclude_pk is not None:
+            qs = qs.exclude(pk=exclude_pk)
+        return qs.exists()
+
+    def validate_unique(self, exclude: Collection[str] | None = None) -> None:
+        """Reject duplicate sibling slugs under the same parent in forms and full_clean()."""
+        super().validate_unique(exclude=exclude)
+        excluded = set(exclude or ())
+        if "name" in excluded:
+            return
+        slug_name = (self.name or "").strip().lower()
+        exclude_pk = None if self._state.adding else self.pk
+        if self.has_sibling_conflict(self.parent_id, slug_name, exclude_pk=exclude_pk):
+            raise ValidationError({
+                "name": f"A page named '{slug_name}' already exists at this location."
+            })
 
     def save(self, *args, **kwargs):
         self.name = self.name.lower()

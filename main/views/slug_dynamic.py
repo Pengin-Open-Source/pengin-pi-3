@@ -43,7 +43,9 @@ class SlugDynamicCreateView(LoginRequiredMixin, RateLimitedPostMixin, View):
 
     def post(self, request, parent_id):
         parent = get_object_or_404(Slug, id=parent_id, is_dynamic=True)
-        meta_form = SlugChildMetaForm(request.POST)
+        # Seed parent on the unsaved instance so Slug.clean() and validate_unique()
+        # validate reserved names and sibling collisions against this parent.
+        meta_form = SlugChildMetaForm(request.POST, instance=Slug(parent=parent))
         dynamic_form = build_dynamic_form(parent.json, data=request.POST, files=request.FILES)
 
         if meta_form.is_valid() and dynamic_form.is_valid():

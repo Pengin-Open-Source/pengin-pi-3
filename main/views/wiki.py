@@ -181,13 +181,22 @@ class WikiRootCreateView(StaffRequiredMixin, RateLimitedPostMixin, View):
     """
     ratelimit_rate = "10/m"
 
-    def get(self, request, base_path):
-        base_slug = self._require_base(base_path)
-        return render(request, "wiki/create.html", {
+    def _render_form(self, request, base_slug, *, error: str | None = None, initial_name: str | None = None):
+        context = {
             "base_slug": base_slug,
             "base_display_name": display_name(base_slug.name) if base_slug else "the site root",
-            "mode": "root", "primary_title": "Start a New Wiki",
-        })
+            "mode": "root",
+            "primary_title": "Start a New Wiki",
+        }
+        if initial_name is not None:
+            context["initial_name"] = initial_name
+        if error is not None:
+            context["error"] = error
+        return render(request, "wiki/create.html", context)
+
+    def get(self, request, base_path):
+        base_slug = self._require_base(base_path)
+        return self._render_form(request, base_slug)
 
     def post(self, request, base_path):
         base_slug = self._require_base(base_path)
@@ -196,22 +205,20 @@ class WikiRootCreateView(StaffRequiredMixin, RateLimitedPostMixin, View):
         wiki_body = request.POST.get("wiki_body", "")
 
         if not name:
-            return render(request, "wiki/create.html", {
-                "base_slug": base_slug,
-                "base_display_name": display_name(base_slug.name) if base_slug else "the site root",
-                "mode": "root", "primary_title": "Start a New Wiki",
-                "error": "Page name is required.",
-            })
+            return self._render_form(request, base_slug, error="Page name is required.")
 
         is_top_level = base_slug is None
         if Slug.is_reserved_name(name, is_top_level=is_top_level):
-            return render(request, "wiki/create.html", {
-                "base_slug": base_slug,
-                "base_display_name": display_name(base_slug.name) if base_slug else "the site root",
-                "mode": "root", "primary_title": "Start a New Wiki",
-                "initial_name": raw_name,
-                "error": f"'{name}' is a reserved name and cannot be used.",
-            })
+            return self._render_form(
+                request, base_slug, initial_name=raw_name,
+                error=f"'{name}' is a reserved name and cannot be used.",
+            )
+
+        if Slug.has_sibling_conflict(base_slug, name):
+            return self._render_form(
+                request, base_slug, initial_name=raw_name,
+                error=f"A page named '{name}' already exists at this location.",
+            )
 
         # A single save works even though wiki_root points at this same
         # row: the pk is already populated in memory (UUID default=), and
@@ -245,15 +252,24 @@ class WikiPageCreateView(StaffRequiredMixin, RateLimitedPostMixin, View):
     inheriting the same wiki_root."""
     ratelimit_rate = "20/m"
 
+    def _render_form(self, request, parent_slug, *, error: str | None = None, initial_name: str | None = None):
+        context = {
+            "base_slug": parent_slug,
+            "base_display_name": display_name(parent_slug.name),
+            "base_wiki_root_display_name": display_name(parent_slug.wiki_root.name),
+            "mode": "page",
+            "primary_title": f"New Page in {display_name(parent_slug.wiki_root.name)}",
+        }
+        if initial_name is not None:
+            context["initial_name"] = initial_name
+        if error is not None:
+            context["error"] = error
+        return render(request, "wiki/create.html", context)
+
     def get(self, request, base_path):
         parent_slug = self._require_wiki_page(base_path)
         initial_name = request.GET.get("name", "")
-        return render(request, "wiki/create.html", {
-            "base_slug": parent_slug, "base_display_name": display_name(parent_slug.name),
-            "base_wiki_root_display_name": display_name(parent_slug.wiki_root.name),
-            "mode": "page", "initial_name": initial_name,
-            "primary_title": f"New Page in {display_name(parent_slug.wiki_root.name)}",
-        })
+        return self._render_form(request, parent_slug, initial_name=initial_name)
 
     def post(self, request, base_path):
         parent_slug = self._require_wiki_page(base_path)
@@ -262,24 +278,19 @@ class WikiPageCreateView(StaffRequiredMixin, RateLimitedPostMixin, View):
         wiki_body = request.POST.get("wiki_body", "")
 
         if not name:
-            return render(request, "wiki/create.html", {
-                "base_slug": parent_slug, "base_display_name": display_name(parent_slug.name),
-                "base_wiki_root_display_name": display_name(parent_slug.wiki_root.name),
-                "mode": "page",
-                "primary_title": f"New Page in {display_name(parent_slug.wiki_root.name)}",
-                "error": "Page name is required.",
-            })
+            return self._render_form(request, parent_slug, error="Page name is required.")
 
         if Slug.is_reserved_name(name, is_top_level=False):
-            return render(request, "wiki/create.html", {
-                "base_slug": parent_slug,
-                "base_display_name": display_name(parent_slug.name),
-                "base_wiki_root_display_name": display_name(parent_slug.wiki_root.name),
-                "mode": "page",
-                "initial_name": raw_name,
-                "primary_title": f"New Page in {display_name(parent_slug.wiki_root.name)}",
-                "error": f"'{name}' is a reserved name and cannot be used.",
-            })
+            return self._render_form(
+                request, parent_slug, initial_name=raw_name,
+                error=f"'{name}' is a reserved name and cannot be used.",
+            )
+
+        if Slug.has_sibling_conflict(parent_slug, name):
+            return self._render_form(
+                request, parent_slug, initial_name=raw_name,
+                error=f"A page named '{name}' already exists at this location.",
+            )
 
         page = Slug(
             name=name, parent=parent_slug, wiki_root=parent_slug.wiki_root,
@@ -299,12 +310,21 @@ class WikiPageEditView(StaffRequiredMixin, RateLimitedPostMixin, View):
     """<path:base_path>/edit/ - edit an existing wiki page's name/body."""
     ratelimit_rate = "20/m"
 
+    def _render_form(self, request, slug, *, error: str | None = None, initial_name: str | None = None):
+        context = {
+            "slug": slug,
+            "slug_display_name": display_name(slug.name),
+            "primary_title": f"Edit {display_name(slug.name)}",
+        }
+        if initial_name is not None:
+            context["initial_name"] = initial_name
+        if error is not None:
+            context["error"] = error
+        return render(request, "wiki/edit.html", context)
+
     def get(self, request, base_path):
         slug = self._require_wiki_page(base_path)
-        return render(request, "wiki/edit.html", {
-            "slug": slug, "slug_display_name": display_name(slug.name),
-            "primary_title": f"Edit {display_name(slug.name)}",
-        })
+        return self._render_form(request, slug)
 
     def post(self, request, base_path):
         slug = self._require_wiki_page(base_path)
@@ -313,22 +333,20 @@ class WikiPageEditView(StaffRequiredMixin, RateLimitedPostMixin, View):
         wiki_body = request.POST.get("wiki_body", "")
 
         if not name:
-            return render(request, "wiki/edit.html", {
-                "slug": slug,
-                "slug_display_name": display_name(slug.name),
-                "primary_title": f"Edit {display_name(slug.name)}",
-                "error": "Page name is required.",
-            })
+            return self._render_form(request, slug, error="Page name is required.")
 
         is_top_level = slug.parent_id is None
         if Slug.is_reserved_name(name, is_top_level=is_top_level):
-            return render(request, "wiki/edit.html", {
-                "slug": slug,
-                "slug_display_name": display_name(slug.name),
-                "initial_name": raw_name,
-                "primary_title": f"Edit {display_name(slug.name)}",
-                "error": f"'{name}' is a reserved name and cannot be used.",
-            })
+            return self._render_form(
+                request, slug, initial_name=raw_name,
+                error=f"'{name}' is a reserved name and cannot be used.",
+            )
+
+        if Slug.has_sibling_conflict(slug.parent_id, name, exclude_pk=slug.pk):
+            return self._render_form(
+                request, slug, initial_name=raw_name,
+                error=f"A page named '{name}' already exists at this location.",
+            )
 
         # Always an edit here - _resolve_slug_path only returns an
         # already-existing Slug, never a fresh one, so no _state.adding
