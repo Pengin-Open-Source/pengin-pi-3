@@ -81,11 +81,15 @@ def _render_wikilink(self, tokens, idx, options, env):
     return f'<a class="{css_class}" href="{escapeHtml(url)}"{title_attr}>{escapeHtml(display)}</a>'
 
 
-def get_wiki_markdown_renderer():
-    """A fresh MarkdownIt instance with the wikilink rule installed -
-    matches markdownit's own templatetag, which also instantiates fresh
-    per render rather than sharing one module-level instance."""
+def get_wiki_markdown_renderer() -> MarkdownIt:
+    """A fresh MarkdownIt instance with the table and wikilink rules
+    installed - matches markdownit's own templatetag, which also
+    instantiates fresh per render rather than sharing one module-level
+    instance."""
     md = MarkdownIt()
+    # CommonMark preset leaves pipe tables disabled; avoid 'gfm-like' because
+    # its linkify rule requires the uninstalled linkify-it-py dependency.
+    md.enable("table")
     md.inline.ruler.before("link", "wikilink", _wikilink_rule)
     md.add_render_rule("wikilink", _render_wikilink)
     return md

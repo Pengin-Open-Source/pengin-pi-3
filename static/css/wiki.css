@@ -31,6 +31,34 @@
 .toc-level-5 { margin-left: 4rem; }
 .toc-level-6 { margin-left: 5rem; }
 
+/* Wiki article container and table formatting: Bootstrap only styles
+   `.table`, so bare markdown-it tables need explicit borders, padding,
+   header styling, and horizontal scroll safety on narrow screens. */
+.wiki-article {
+    overflow-x: auto;
+}
+.wiki-article table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+    font-size: .95rem;
+}
+.wiki-article th,
+.wiki-article td {
+    border: 1px solid #dee2e6;
+    padding: .5rem .75rem;
+    vertical-align: top;
+    text-align: left;
+}
+.wiki-article thead th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    border-bottom-width: 2px;
+}
+.wiki-article tbody tr:nth-child(even) {
+    background-color: rgba(0, 0, 0, .02);
+}
+
 /* Wiki maintainers header (moved here from wiki/page.html) */
 .wiki-maintainers-head { font-size: .7rem; }
 
