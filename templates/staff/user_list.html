@@ -11,8 +11,9 @@
 {% block middle_article %}
 <form method="get" class="d-flex align-items-center gap-2 mb-3" style="max-width: 400px;">
     <div class="input-group">
-        <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
-        <input type="text" name="q" value="{{ query }}" class="form-control border-start-0 ps-0" placeholder="Search users...">
+        <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted" aria-hidden="true"></i></span>
+        <label for="table-search" class="visually-hidden">Search users...</label>
+        <input type="text" id="table-search" name="q" value="{{ query }}" class="form-control border-start-0 ps-0" placeholder="Search users...">
         <button type="submit" class="btn btn-primary fw-bold">Search</button>
     </div>
 </form>
@@ -71,8 +72,8 @@
                             {% if sys_user != request.user %}
                                 <form method="POST" action="{% url 'staff_user_delete' pk=sys_user.id %}" onsubmit="return confirm('Delete {{ sys_user.email }}? This cannot be undone.');">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        <i class="fas fa-trash"></i>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Delete {{ sys_user.email }}">
+                                        <i class="fas fa-trash" aria-hidden="true"></i>
                                     </button>
                                 </form>
                             {% endif %}

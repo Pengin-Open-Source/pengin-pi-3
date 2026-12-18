@@ -43,12 +43,12 @@
                 {% csrf_token %}
                 <input type="hidden" name="group_id" value="{{ dept.group.id }}">
                 <div class="col-md-5">
-                    <label class="form-label small fw-bold text-secondary mb-1">Add existing user by email</label>
-                    <input type="email" name="email" class="form-control" placeholder="person@example.com" required>
+                    <label for="add-email-{{ dept.group.id }}" class="form-label small fw-bold text-secondary mb-1">Add existing user by email</label>
+                    <input type="email" id="add-email-{{ dept.group.id }}" name="email" class="form-control" placeholder="person@example.com" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-secondary mb-1">Title</label>
-                    <select name="role_id" class="form-select" required>
+                    <label for="title-{{ dept.group.id }}" class="form-label small fw-bold text-secondary mb-1">Title</label>
+                    <select name="role_id" id="title-{{ dept.group.id }}" class="form-select" required>
                         {% for title in dept.titles %}
                             <option value="{{ title.id }}">{{ title.name }}</option>
                         {% endfor %}

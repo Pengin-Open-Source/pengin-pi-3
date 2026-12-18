@@ -23,11 +23,11 @@
                 <p class="text-uppercase fw-bold mb-4 small text-light opacity-75">Around the Web</p>
                 {% if site.facebook or site.twitter or site.instagram or site.linkedin or site.youtube %}
                 <p class="lead fs-6 mb-0 text-muted d-flex justify-content-center gap-3">
-                    {% if site.facebook %}<a class="text-white" href="{{ site.facebook }}"><i class="fab fa-facebook-f"></i></a>{% endif %}
-                    {% if site.twitter %}<a class="text-white" href="{{ site.twitter }}"><i class="fab fa-twitter"></i></a>{% endif %}
-                    {% if site.instagram %}<a class="text-white" href="{{ site.instagram }}"><i class="fab fa-instagram"></i></a>{% endif %}
-                    {% if site.linkedin %}<a class="text-white" href="{{ site.linkedin }}"><i class="fab fa-linkedin-in"></i></a>{% endif %}
-                    {% if site.youtube %}<a class="text-white" href="{{ site.youtube }}"><i class="fab fa-youtube"></i></a>{% endif %}
+                    {% if site.facebook %}<a class="text-white" href="{{ site.facebook }}" aria-label="Visit us on Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>{% endif %}
+                    {% if site.twitter %}<a class="text-white" href="{{ site.twitter }}" aria-label="Visit us on Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>{% endif %}
+                    {% if site.instagram %}<a class="text-white" href="{{ site.instagram }}" aria-label="Visit us on Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>{% endif %}
+                    {% if site.linkedin %}<a class="text-white" href="{{ site.linkedin }}" aria-label="Visit us on LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>{% endif %}
+                    {% if site.youtube %}<a class="text-white" href="{{ site.youtube }}" aria-label="Visit us on YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>{% endif %}
                 </p>
                 {% else %}
                 <p class="lead fs-6 mb-0 text-muted fst-italic">Social links configuration pending.</p>
