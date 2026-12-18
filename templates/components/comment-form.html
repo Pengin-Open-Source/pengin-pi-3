@@ -20,7 +20,8 @@
         {% endfor %}
     {% else %}
         <div class="mb-3">
-            <textarea class="form-control" name="content" rows="3" placeholder="Write a comment..."></textarea>
+            <label for="write-comment" class="visually-hidden"> Write a comment</label>
+            <textarea class="form-control" id="write-comment" name="content" rows="3" placeholder="Write a comment..."></textarea>
         </div>
     {% endif %}
     <button class="btn btn-primary fw-semibold" type="submit">
