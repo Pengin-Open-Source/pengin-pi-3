@@ -8,27 +8,49 @@
 #   Stuart Anderson <stuart@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-import os
+"""File storage backend interface, local storage handler, and backend factory."""
 from pathlib import Path
+from typing import Any, IO, Protocol, runtime_checkable
 from uuid import uuid4 as id
+
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
-from util.s3 import File as S3File
 from util.defaults import default
+from util.s3 import File as S3File
+
+
+@runtime_checkable
+class FileBackend(Protocol):
+    """Structural interface satisfied by both local and S3 storage backends."""
+
+    def create(self, file: Any) -> str:
+        """Store an uploaded or file-like object and return its saved name or key."""
+        ...
+
+    def read(self, file_name: str) -> IO[bytes] | Exception | None:
+        """Read or retrieve ``file_name`` from the configured storage backend."""
+        ...
+
+    def get_URL(self, file_name: str, exp: int | None = None) -> str:
+        """Return a public or presigned URL for accessing ``file_name``."""
+        ...
 
 
 class LocalFile:
-    """
-    A class to handle file operations for local storage, mimicking the S3File interface.
-    """
-    def __init__(self):
+    """Handle file operations for local storage, matching the FileBackend protocol."""
+
+    def __init__(self) -> None:
+        """Initialize local filesystem storage rooted at ``settings.MEDIA_ROOT``."""
         self.storage = FileSystemStorage(location=settings.MEDIA_ROOT, base_url=settings.MEDIA_URL)
 
-    def create(self, file):
-        """
-        Saves a file to the local filesystem.
-        :param file: Uploaded file object from Django request.
-        :return: The name of the saved file.
+    def create(self, file: Any) -> str:
+        """Save an uploaded file to local storage and return its generated filename.
+
+        Args:
+            file: Uploaded file object from a Django request.
+
+        Returns:
+            Saved filename, or the default fallback image path if saving fails.
         """
         try:
             # Sanitize filename and ensure uniqueness
@@ -42,12 +64,16 @@ class LocalFile:
             print(f"LocalFile create Exception: {e}")
             return default.image
 
-    def read(self, file_name):
-        """
-        Reads a file from local storage.
-        Note: This is more for symmetry with S3. Direct file access is usually better.
-        :param file_name: The name of the file to read.
-        :return: File object or raises an exception.
+    def read(self, file_name: str) -> IO[bytes] | Exception:
+        """Open and return a binary file handle from local storage.
+
+        Note: Kept for interface symmetry with S3; direct URL access is usually preferred.
+
+        Args:
+            file_name: Name of the stored file to open.
+
+        Returns:
+            Binary file object, or the caught ``Exception`` on failure.
         """
         try:
             return self.storage.open(file_name, 'rb')
@@ -55,12 +81,16 @@ class LocalFile:
             print(f"LocalFile read Exception: {e}")
             return e
 
-    def get_URL(self, file_name, exp=None):
-        """
-        Gets the public URL for a file.
-        :param file_name: The name of the file.
-        :param exp: Expiration, not used for local storage but kept for interface compatibility.
-        :return: The URL to access the file.
+    def get_URL(self, file_name: str, exp: int | None = None) -> str:
+        """Return the public URL for ``file_name`` in local media storage.
+
+        Args:
+            file_name: Name of the stored file.
+            exp: Optional expiration in seconds; unused for local storage and kept
+                for ``FileBackend`` compatibility.
+
+        Returns:
+            Public URL to access the file, or the default image path on error.
         """
         if not file_name:
             return default.image
@@ -71,10 +101,8 @@ class LocalFile:
             return default.image
 
 
-def get_file_handler():
-    """
-    Factory function to get the configured file handler.
-    """
+def get_file_handler() -> FileBackend:
+    """Return the configured file storage backend (``local`` or ``s3``)."""
     backend = getattr(settings, 'FILE_STORAGE_BACKEND', 'local')
     if backend == 's3':
         return S3File()
