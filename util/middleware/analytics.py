@@ -9,15 +9,19 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
+from collections.abc import Callable
+
+from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
 from django.core.cache import cache  # Or your project's redis client
 from util.analytics import get_client_ip, is_trackable_path
 
 class PageViewLoggerMiddleware:
-    def __init__(self, get_response):
+    """Queue successful GET page views onto the pending_page_views Redis list."""
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
 
         if request.method == 'GET' and response.status_code < 400:

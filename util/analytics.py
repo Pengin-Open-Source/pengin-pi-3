@@ -11,6 +11,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import re
 
+from django.http import HttpRequest
 
 EXCLUDED_PATHS = [
     re.compile(r'^/admin/'),
@@ -24,7 +25,7 @@ EXCLUDED_PATHS = [
     re.compile(r'.*\.(css|js|map|woff|woff2|ttf|ico|png|jpg|jpeg|svg|webp)$', re.IGNORECASE),
 ]
 
-def get_client_ip(request):
+def get_client_ip(request: HttpRequest) -> str | None:
     """
     Extract real client IP handling CloudFront, Traefik, and Nginx reverse proxies.
     """
@@ -47,5 +48,6 @@ def get_client_ip(request):
     # 3. Fallback to direct connection IP
     return request.META.get('REMOTE_ADDR')
 
-def is_trackable_path(path):
+def is_trackable_path(path: str) -> bool:
+    """Return False for admin, static/media, and asset paths (EXCLUDED_PATHS)."""
     return not any(pattern.search(path) for pattern in EXCLUDED_PATHS)

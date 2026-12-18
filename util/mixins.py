@@ -15,6 +15,7 @@ import logging
 import time
 
 from django.core.serializers.json import DjangoJSONEncoder
+from django.http import HttpRequest
 from django_redis import get_redis_connection
 from redis import exceptions as redis_exceptions
 
@@ -24,10 +25,12 @@ logger = logging.getLogger(__name__)
 
 
 class RedisLoggingMixin:
+    """Log each request to Redis."""
     redis_prefix = "request_log"
     redis_expire = 3600
 
-    def log_request(self, request):
+    def log_request(self, request: HttpRequest) -> None:
+        """Log an HTTP request to the Redis database."""
         redis_conn = get_redis_connection("default")
         log_entry = {
             "user_id": getattr(request.user, "id", None),
