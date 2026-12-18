@@ -6,8 +6,7 @@
 # Executive-tier) or main/views/staff.py's full console (now restricted
 # to Executive-tier too), this lets an ordinary department Manager
 # add/remove members and assign titles WITHIN their own department(s),
-# no approval workflow - Stuart's call: "just allow them to add and
-# remove members and assign permissions for their own groups."
+# with no approval workflow.
 #
 # Deliberately exposes ONLY TeamUserRole membership - no account-level
 # fields (email/is_active/is_staff/validated). A Manager can promote a

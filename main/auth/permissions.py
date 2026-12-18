@@ -147,14 +147,10 @@ def can_moderate_forum(user, thread):
 
 def can_manage_blog(user):
     """Root, or holds a Blogger title (TeamRole.is_blog_author_role) in
-    any department - today that's only Tobu Pengin, L.L.C. and
-    Independent Contributor - Volunteer's own Blogger titles, per
-    Stuart's call that the Blogger title itself is the permission gate
-    for blog CRUD, but this deliberately checks the flag rather than
-    hardcoding those two department names - a Blogger title added to any
-    future department would grant the same authority with no code
-    change, unlike the two site-wide departments above which really are
-    fixed, named entities."""
+    any department. The Blogger title itself is the permission gate for
+    blog CRUD: this checks the flag rather than department names, so a
+    Blogger title added to any department grants the same authority with
+    no code change."""
     if is_root(user):
         return True
     if not user or not user.is_authenticated:
