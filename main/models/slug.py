@@ -10,8 +10,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from collections.abc import Collection
 import uuid
+from collections.abc import Collection
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
