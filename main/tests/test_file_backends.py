@@ -9,7 +9,6 @@
 #   Chafic Al Hakim <chafic@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-import io
 import os
 import tempfile
 from unittest import mock
@@ -100,8 +99,7 @@ class S3FileBehaviorTests(SimpleTestCase):
         with mock.patch('util.s3.boto3.client', return_value=mock_conn):
             backend = S3File()
 
-        fake_file = io.BytesIO(b'data')
-        fake_file.filename = 'photo.png'
+        fake_file = SimpleUploadedFile('photo.png', b'data', content_type='image/png')
         key = backend.create(fake_file)
         self.assertTrue(key.endswith('.png'))
         mock_conn.upload_fileobj.assert_called_once_with(fake_file, 'my-bucket', key)
@@ -140,8 +138,7 @@ class S3FileBehaviorTests(SimpleTestCase):
         with mock.patch('util.s3.boto3.client', return_value=mock_conn):
             backend = S3File()
 
-        bad_file = io.BytesIO(b'x')
-        bad_file.filename = 'err.jpg'
+        bad_file = SimpleUploadedFile('err.jpg', b'x', content_type='image/jpeg')
         self.assertEqual(backend.create(bad_file), default.image)
 
         with tempfile.TemporaryDirectory() as tmpdir:

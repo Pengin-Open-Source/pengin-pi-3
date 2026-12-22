@@ -9,6 +9,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Amazon S3 file storage backend using boto3."""
+from pathlib import Path
 from typing import Any
 from uuid import uuid4 as id
 
@@ -56,8 +57,8 @@ class File:
         Returns the default fallback image path if the upload fails.
         """
         try:
-            ext = file.filename.split(".")[-1]  # get the file extension
-            filename = str(id()) + "." + ext
+            ext = Path(file.name).suffix
+            filename = f"{id()}{ext}"
             self.conn.upload_fileobj(file, self.aws_bucket, filename)
             return filename
         except Exception as e:
