@@ -13,12 +13,16 @@ import os
 import tempfile
 from unittest import mock
 
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
+from main.models import User
 from util.defaults import default
 from util.file import FileBackend, LocalFile, get_file_handler
 from util.s3 import File as S3File
+
+LOCMEM = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
 
 
 class FileBackendFactoryTests(SimpleTestCase):
@@ -26,6 +30,7 @@ class FileBackendFactoryTests(SimpleTestCase):
 
     @override_settings(FILE_STORAGE_BACKEND='local')
     def test_factory_returns_local_backend_satisfying_protocol(self) -> None:
+        """Return LocalFile satisfying FileBackend when FILE_STORAGE_BACKEND is local."""
         handler = get_file_handler()
         self.assertIsInstance(handler, LocalFile)
         self.assertIsInstance(handler, FileBackend)
@@ -38,6 +43,7 @@ class FileBackendFactoryTests(SimpleTestCase):
         S3_LOCATION='us-west-2',
     )
     def test_factory_returns_s3_backend_satisfying_protocol(self) -> None:
+        """Return S3File satisfying FileBackend when FILE_STORAGE_BACKEND is s3."""
         with mock.patch('util.s3.boto3.client') as mock_client:
             handler = get_file_handler()
         self.assertIsInstance(handler, S3File)
@@ -50,6 +56,7 @@ class FileBackendFactoryTests(SimpleTestCase):
 
     @override_settings(FILE_STORAGE_BACKEND='gcs')
     def test_factory_rejects_unknown_backend(self) -> None:
+        """Raise ValueError when FILE_STORAGE_BACKEND is unrecognized."""
         with self.assertRaises(ValueError):
             get_file_handler()
 
@@ -58,6 +65,7 @@ class LocalFileBehaviorTests(SimpleTestCase):
     """Behavior tests for LocalFile create, read, and get_URL."""
 
     def test_create_read_and_get_url_round_trip(self) -> None:
+        """Save, read back bytes, and generate the public URL for a local upload."""
         with tempfile.TemporaryDirectory() as tmpdir:
             with override_settings(MEDIA_ROOT=tmpdir, MEDIA_URL='/media/'):
                 backend = LocalFile()
@@ -74,6 +82,7 @@ class LocalFileBehaviorTests(SimpleTestCase):
                     handle.close()
 
     def test_error_and_empty_fallbacks(self) -> None:
+        """Fall back to default.image or return the caught Exception on local errors."""
         with tempfile.TemporaryDirectory() as tmpdir:
             with override_settings(MEDIA_ROOT=tmpdir, MEDIA_URL='/media/'):
                 backend = LocalFile()
@@ -93,6 +102,7 @@ class S3FileBehaviorTests(SimpleTestCase):
         S3_LOCATION='us-west-2',
     )
     def test_s3_create_read_and_get_url(self) -> None:
+        """Upload a Django UploadedFile via file.name, download, and sign a URL."""
         mock_conn = mock.MagicMock()
         mock_conn.generate_presigned_url.return_value = 'https://s3.example.com/signed'
 
@@ -100,6 +110,7 @@ class S3FileBehaviorTests(SimpleTestCase):
             backend = S3File()
 
         fake_file = SimpleUploadedFile('photo.png', b'data', content_type='image/png')
+        self.assertFalse(hasattr(fake_file, 'filename'))
         key = backend.create(fake_file)
         self.assertTrue(key.endswith('.png'))
         mock_conn.upload_fileobj.assert_called_once_with(fake_file, 'my-bucket', key)
@@ -130,7 +141,29 @@ class S3FileBehaviorTests(SimpleTestCase):
         S3_BUCKET='my-bucket',
         S3_LOCATION='us-west-2',
     )
+    def test_s3_create_preserves_suffix_and_handles_extensionless_names(self) -> None:
+        """Use Path(file.name).suffix for both multi-dot and extensionless uploads."""
+        mock_conn = mock.MagicMock()
+        with mock.patch('util.s3.boto3.client', return_value=mock_conn):
+            backend = S3File()
+
+        nested = SimpleUploadedFile('dir/avatar.v2.webp', b'img', content_type='image/webp')
+        key_with_ext = backend.create(nested)
+        self.assertTrue(key_with_ext.endswith('.webp'))
+
+        no_ext = SimpleUploadedFile('README', b'notes', content_type='text/plain')
+        key_without_ext = backend.create(no_ext)
+        self.assertNotIn('.', key_without_ext)
+
+    @override_settings(
+        FILE_STORAGE_BACKEND='s3',
+        S3_KEY='k',
+        S3_SECRET='s',
+        S3_BUCKET='my-bucket',
+        S3_LOCATION='us-west-2',
+    )
     def test_s3_error_paths_return_fallback_and_exception(self) -> None:
+        """Fall back to default.image on upload failure and return Exception on read failure."""
         mock_conn = mock.MagicMock()
         mock_conn.upload_fileobj.side_effect = RuntimeError('upload failed')
         mock_conn.download_fileobj.side_effect = RuntimeError('download failed')
@@ -149,3 +182,42 @@ class S3FileBehaviorTests(SimpleTestCase):
             finally:
                 os.chdir(prev_cwd)
         self.assertIsInstance(err, RuntimeError)
+
+
+@override_settings(
+    CACHES=LOCMEM,
+    SECURE_SSL_REDIRECT=False,
+    FILE_STORAGE_BACKEND='s3',
+    S3_KEY='k',
+    S3_SECRET='s',
+    S3_BUCKET='my-bucket',
+    S3_LOCATION='us-west-2',
+)
+class ProfileS3UploadTests(TestCase):
+    """Verify ProfileView uploads directly to S3 without monkey-patching file.filename."""
+
+    def setUp(self) -> None:
+        cache.clear()
+        self.user = User.objects.create_user(email='member@example.com', password='pw', name='Member')
+
+    def test_profile_upload_uses_file_name_without_filename_hack(self) -> None:
+        """POST /profile/ uploads a plain UploadedFile to S3 without setting .filename."""
+        mock_conn = mock.MagicMock()
+        with mock.patch('util.s3.boto3.client', return_value=mock_conn):
+            s3_backend = S3File()
+
+        self.client.force_login(self.user)
+        upload = SimpleUploadedFile('headshot.png', b'pngbytes', content_type='image/png')
+
+        with mock.patch('main.views.profile.file_handler', s3_backend):
+            response = self.client.post(
+                '/profile/',
+                {'name': 'Member', 'email': 'member@example.com', 'profile_image': upload},
+            )
+
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.image.endswith('.png'))
+        self.assertEqual(mock_conn.upload_fileobj.call_count, 1)
+        uploaded_arg = mock_conn.upload_fileobj.call_args[0][0]
+        self.assertFalse(hasattr(uploaded_arg, 'filename'))

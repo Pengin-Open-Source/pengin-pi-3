@@ -13,7 +13,6 @@ from django.views import View
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from main.forms.profile import ProfileForm
-from werkzeug.utils import secure_filename
 from util.security.ratelimit import RateLimitedPostMixin
 
 try:
@@ -51,7 +50,6 @@ class ProfileView(LoginRequiredMixin, RateLimitedPostMixin, View):
             uploaded_image = request.FILES.get('profile_image')
             
             if uploaded_image:
-                uploaded_image.filename = secure_filename(uploaded_image.name)
                 if file_handler and hasattr(file_handler, 'create'):
                     user.image = file_handler.create(uploaded_image)
                 else:

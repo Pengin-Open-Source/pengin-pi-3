@@ -10,10 +10,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """File storage backend interface, local storage handler, and backend factory."""
 from pathlib import Path
-from typing import Any, IO, Protocol, runtime_checkable
+from typing import IO, Protocol, runtime_checkable
 from uuid import uuid4 as id
 
 from django.conf import settings
+from django.core.files.base import File as DjangoFile
 from django.core.files.storage import FileSystemStorage
 from util.defaults import default
 from util.s3 import File as S3File
@@ -23,7 +24,7 @@ from util.s3 import File as S3File
 class FileBackend(Protocol):
     """Structural interface satisfied by both local and S3 storage backends."""
 
-    def create(self, file: Any) -> str:
+    def create(self, file: DjangoFile) -> str:
         """Store an uploaded or file-like object and return its saved name or key."""
         ...
 
@@ -43,7 +44,7 @@ class LocalFile:
         """Initialize local filesystem storage rooted at ``settings.MEDIA_ROOT``."""
         self.storage = FileSystemStorage(location=settings.MEDIA_ROOT, base_url=settings.MEDIA_URL)
 
-    def create(self, file: Any) -> str:
+    def create(self, file: DjangoFile) -> str:
         """Save an uploaded file to local storage and return its generated filename.
 
         Args:
