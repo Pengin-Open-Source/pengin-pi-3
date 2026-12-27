@@ -134,6 +134,14 @@ class Event(HistoryMixin, models.Model):
         created_utc = self.date_created.strftime(fmt)
         description = self.description.replace('\n', '\\n')
 
+        rrule_line = ""
+        if self.is_recurring:
+            if self.recur_until is not None:
+                until_utc = f"{self.recur_until.strftime('%Y%m%d')}T235959Z"
+                rrule_line = f"RRULE:FREQ=WEEKLY;UNTIL={until_utc}\r\n"
+            else:
+                rrule_line = "RRULE:FREQ=WEEKLY\r\n"
+
         return (
             "BEGIN:VCALENDAR\r\n"
             "VERSION:2.0\r\n"
@@ -145,6 +153,7 @@ class Event(HistoryMixin, models.Model):
             f"DTSTAMP:{created_utc}\r\n"
             f"DTSTART:{start_utc}\r\n"
             f"DTEND:{end_utc}\r\n"
+            f"{rrule_line}"
             f"SUMMARY:{self.title}\r\n"
             f"DESCRIPTION:{description}\r\n"
             f"LOCATION:{self.location}\r\n"
