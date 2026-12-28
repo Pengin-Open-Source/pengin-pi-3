@@ -14,6 +14,9 @@
   {% endblock %}
   
   {% block meta_description %}
+    {% if meta_description %}
+    <meta name="description" content="{{ meta_description }}">
+    {% endif %}
   {% endblock %}
 
   {% block tags %}
