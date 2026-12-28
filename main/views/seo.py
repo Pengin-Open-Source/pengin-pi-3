@@ -8,13 +8,15 @@
 #   Stuart Anderson <stuart@tobupengin.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-from django.http import HttpResponse
+from django.http import HttpRequest, HttpResponse
 from django.urls import reverse
+
 from main.models import RobotsRule
 
 
-def robots_txt(request):
-    rules = RobotsRule.objects.all()
+def robots_txt(request: HttpRequest) -> HttpResponse:
+    """Serve robots.txt grouped by user_agent with a Sitemap directive."""
+    rules = RobotsRule.objects.order_by("user_agent", "pk")
     lines = []
     current_agent = None
 
