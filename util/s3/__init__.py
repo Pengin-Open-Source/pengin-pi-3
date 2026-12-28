@@ -9,12 +9,13 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Amazon S3 file storage backend using boto3."""
-from typing import Any
+from pathlib import Path
 from uuid import uuid4 as id
 
 import boto3
 # from app.util.log import log
 from django.conf import settings
+from django.core.files.base import File as DjangoFile
 from util.defaults import default
 
 
@@ -50,14 +51,14 @@ class File:
                 aws_secret_access_key=self.aws_secret_access_key,
             )
 
-    def create(self, file: Any) -> str:
-        """Upload a binary file-like object to S3 and return its generated key.
+    def create(self, file: DjangoFile) -> str:
+        """Upload a Django File object to S3 and return its generated key.
 
         Returns the default fallback image path if the upload fails.
         """
         try:
-            ext = file.filename.split(".")[-1]  # get the file extension
-            filename = str(id()) + "." + ext
+            ext = Path(file.name).suffix
+            filename = f"{id()}{ext}"
             self.conn.upload_fileobj(file, self.aws_bucket, filename)
             return filename
         except Exception as e:
